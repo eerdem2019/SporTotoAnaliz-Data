@@ -1,0 +1,75 @@
+name: Collect Five European Leagues
+
+on:
+  workflow_dispatch:
+    inputs:
+      season:
+        description: "Season start year (2026 means 2026/27)"
+        required: true
+        default: "2026"
+  schedule:
+    - cron: "27 3 * * *"
+
+permissions:
+  contents: write
+
+concurrency:
+  group: football-data-org-collector
+  cancel-in-progress: false
+
+jobs:
+  collect:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Collect current-season matches from five leagues
+        env:
+          FOOTBALL_DATA_TOKEN: ${{ secrets.FOOTBALL_DATA_TOKEN }}
+          FOOTBALL_SEASON: ${{ inputs.season || '2026' }}
+        run: python scripts/collect_football_data_org.py
+
+      - name: Validate collected European data
+        run: |
+          python - <<'PY'
+          import json
+          from pathlib import Path
+
+          data = json.loads(Path("data/leagues.json").read_text(encoding="utf-8"))
+          expected = {"PL", "PD", "BL1", "SA", "FL1"}
+          competitions = data.get("competitions", {})
+          if set(competitions) != expected:
+              raise SystemExit(f"ERROR: expected {sorted(expected)}, got {sorted(competitions)}")
+          for code, comp in competitions.items():
+              matches = comp.get("matches")
+              if not isinstance(matches, list):
+                  raise SystemExit(f"ERROR: {code}.matches is not an array")
+              ids = [m.get("id") for m in matches]
+              if len(ids) != len(set(ids)):
+                  raise SystemExit(f"ERROR: duplicate match IDs in {code}")
+              for match in matches:
+                  eligible = match.get("result_status") == "verified"
+                  if match.get("learning_eligible") is not eligible:
+                      raise SystemExit(f"ERROR: invalid learning_eligible for {code} match {match.get('id')}")
+          if data.get("attribution") != "Football data provided by the Football-Data.org API":
+              raise SystemExit("ERROR: mandatory attribution is missing")
+          print("OK: all five European leagues are present and validated.")
+          PY
+
+      - name: Commit updated European data
+        run: |
+          if git diff --quiet -- data/leagues.json; then
+            echo "No European data changes to commit."
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/leagues.json
+          git commit -m "Update five European league data"
+          git push

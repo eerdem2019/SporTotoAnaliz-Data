@@ -1,0 +1,30 @@
+name: API-Football Super Lig fixtures test
+
+on:
+  workflow_dispatch:
+    inputs:
+      season:
+        description: "Season start year (2024 means 2024/25; Free plan currently supports 2022-2024)"
+        required: true
+        default: "2024"
+
+permissions:
+  contents: read
+
+jobs:
+  fixtures:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out data repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Test Super Lig fixtures and scores
+        env:
+          API_FOOTBALL_KEY: ${{ secrets.API_FOOTBALL_KEY }}
+          FOOTBALL_SEASON: ${{ inputs.season }}
+        run: python scripts/check_super_lig_fixtures.py

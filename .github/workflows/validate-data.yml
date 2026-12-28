@@ -1,0 +1,70 @@
+name: Validate public match data
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "data/**"
+      - ".github/workflows/validate-data.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Validate fixtures.json
+        run: |
+          python - <<'PY'
+          import json
+          from pathlib import Path
+
+          path = Path("data/fixtures.json")
+          if not path.is_file():
+              raise SystemExit("ERROR: data/fixtures.json is missing")
+
+          try:
+              data = json.loads(path.read_text(encoding="utf-8"))
+          except json.JSONDecodeError as exc:
+              raise SystemExit(f"ERROR: invalid JSON: {exc}")
+
+          required = {"schema_version", "generated_at", "season", "program", "matches", "validation"}
+          missing = required - data.keys()
+          if missing:
+              raise SystemExit(f"ERROR: missing top-level fields: {', '.join(sorted(missing))}")
+
+          if data["schema_version"] != 1:
+              raise SystemExit("ERROR: unsupported schema_version; expected 1")
+
+          if not isinstance(data["matches"], list):
+              raise SystemExit("ERROR: matches must be an array")
+
+          validation = data["validation"]
+          if not isinstance(validation, dict):
+              raise SystemExit("ERROR: validation must be an object")
+
+          if validation.get("status") not in {"empty", "pending", "partial", "verified"}:
+              raise SystemExit("ERROR: validation.status must be empty, pending, partial, or verified")
+
+          seen_ids = set()
+          for index, match in enumerate(data["matches"], start=1):
+              if not isinstance(match, dict):
+                  raise SystemExit(f"ERROR: matches[{index - 1}] must be an object")
+              for field in ("id", "home_team", "away_team"):
+                  if not isinstance(match.get(field), str) or not match[field].strip():
+                      raise SystemExit(f"ERROR: matches[{index - 1}].{field} must be a non-empty string")
+              if match["id"] in seen_ids:
+                  raise SystemExit(f"ERROR: duplicate match id: {match['id']}")
+              seen_ids.add(match["id"])
+
+          if validation["status"] == "empty" and data["matches"]:
+              raise SystemExit("ERROR: status is empty but matches contains entries")
+
+          print(f"OK: JSON structure is valid; {len(data['matches'])} match(es) present.")
+          print(f"Validation status: {validation['status']}")
+          PY

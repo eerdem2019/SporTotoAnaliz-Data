@@ -1,0 +1,29 @@
+name: Test OpenFootball Turkey Super Lig Data
+
+on:
+  workflow_dispatch:
+    inputs:
+      season:
+        description: "Season file (2026-27)"
+        required: true
+        default: "2026-27"
+
+permissions:
+  contents: read
+
+jobs:
+  test-openfootball:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Inspect OpenFootball Turkey Super Lig data
+        env:
+          FOOTBALL_SEASON: ${{ inputs.season }}
+        run: python scripts/check_openfootball_turkey.py

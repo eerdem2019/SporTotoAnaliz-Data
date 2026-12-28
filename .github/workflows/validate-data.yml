@@ -107,3 +107,45 @@ jobs:
                       raise SystemExit(f"ERROR: archived round {rid} includes a non-verified match")
           print(f"OK: results.json contains {len(data['rounds'])} fully verified round(s).")
           PY
+
+      - name: Validate leagues.json when present
+        run: |
+          python - <<'PY'
+          import json
+          from pathlib import Path
+
+          path = Path("data/leagues.json")
+          if not path.exists():
+              print("INFO: leagues.json not created yet.")
+              raise SystemExit(0)
+
+          data = json.loads(path.read_text(encoding="utf-8"))
+          if data.get("schema_version") != 1:
+              raise SystemExit("ERROR: leagues.json schema_version must be 1")
+          if data.get("attribution") != "Football data provided by the Football-Data.org API":
+              raise SystemExit("ERROR: football-data.org attribution is missing")
+          competitions = data.get("competitions")
+          if not isinstance(competitions, dict):
+              raise SystemExit("ERROR: competitions must be an object")
+          if not competitions:
+              print("INFO: European league data has not been collected yet.")
+              raise SystemExit(0)
+
+          expected = {"PL", "PD", "BL1", "SA", "FL1"}
+          if set(competitions) != expected:
+              raise SystemExit(f"ERROR: expected {sorted(expected)}, got {sorted(competitions)}")
+          for code, competition in competitions.items():
+              matches = competition.get("matches")
+              if not isinstance(matches, list):
+                  raise SystemExit(f"ERROR: {code}.matches must be an array")
+              seen = set()
+              for match in matches:
+                  mid = match.get("id")
+                  if not mid or mid in seen:
+                      raise SystemExit(f"ERROR: invalid/duplicate match id in {code}: {mid}")
+                  seen.add(mid)
+                  eligible = match.get("result_status") == "verified"
+                  if match.get("learning_eligible") is not eligible:
+                      raise SystemExit(f"ERROR: {code} match {mid} has invalid learning eligibility")
+          print(f"OK: validated {len(competitions)} European competitions.")
+          PY

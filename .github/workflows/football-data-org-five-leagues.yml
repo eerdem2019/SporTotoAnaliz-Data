@@ -1,0 +1,30 @@
+name: Test Football-Data.org Five European Leagues
+
+on:
+  workflow_dispatch:
+    inputs:
+      season:
+        description: "Season start year (2026 means 2026/27)"
+        required: true
+        default: "2026"
+
+permissions:
+  contents: read
+
+jobs:
+  test-european-leagues:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Test five European leagues
+        env:
+          FOOTBALL_DATA_TOKEN: ${{ secrets.FOOTBALL_DATA_TOKEN }}
+          FOOTBALL_SEASON: ${{ inputs.season }}
+        run: python scripts/check_football_data_org.py

@@ -1,24 +1,34 @@
 # Spor Toto Analiz — Public Data
 
-This repository publishes verified, non-secret match data consumed by the Spor Toto Analiz Android application.
+This repository hosts the JSON data endpoint used by the Spor Toto Analiz Android application.
 
-## Data and security rules
+## Sources and validation
 
-- Publish only match metadata, statistics, and verified final results that may lawfully be redistributed.
-- Never commit provider credentials or API keys here or embed them in the Android application. Keep credentials in GitHub Actions Secrets in the private source repository.
-- A result is eligible for adaptive learning only after passing configured validation checks.
-- Conflicting or unverified results must remain pending and must not be treated as final.
-- Prediction snapshots belong to the app's local history and must not be overwritten by later data refreshes.
+- Weekly 15-match programs and final outcomes are collected from the Spor Toto public-facing web API.
+- Only matches whose score and 1/X/2 outcome agree are marked `learning_eligible: true`.
+- Pending, incomplete, or conflicting match records are excluded from adaptive learning.
+- Previously archived verified rounds are not silently overwritten. A changed upstream response is recorded as an integrity alert.
+- The European-league coverage test uses football-data.org for PL, PD, BL1, SA, and FL1. It is a read-only test and does not publish provider data.
+- Show the required attribution in the app when using football-data.org: **“Football data provided by the Football-Data.org API”**.
 
-## Planned data endpoint
+## Security
 
-GitHub Pages endpoint (once the first Pages deployment has completed):
+- Never commit provider credentials or API keys to this repository or the Android application.
+- Keep API credentials in GitHub Actions Secrets.
+- The football-data.org token is read from the `FOOTBALL_DATA_TOKEN` Actions secret and is never printed by the test script.
 
-`https://eerdem2019.github.io/SporTotoAnaliz-Data/data/fixtures.json`
+## Public data documents
 
-## Repository contents
+- `data/fixtures.json` — latest 15-match program snapshot.
+- `data/results.json` — append-only archive of fully verified 15-match results.
+- GitHub Pages endpoint (once the Pages deployment has completed):
+  `https://eerdem2019.github.io/SporTotoAnaliz-Data/data/fixtures.json`
+- Results endpoint:
+  `https://eerdem2019.github.io/SporTotoAnaliz-Data/data/results.json`
 
-- `data/fixtures.json` — public data document.
-- `.github/workflows/validate-data.yml` — validates the public JSON structure on data changes and manual runs.
+## Workflows
 
-The initial data document is intentionally empty. The validation workflow checks data integrity; it does not collect live fixtures. Automated collection will be added only after the source and its permitted coverage are configured and tested.
+- `Collect Official Spor Toto Programs and Results` — manual and daily collection.
+- `Validate public match data` — validates the JSON data documents.
+- `Test Football-Data.org Five European Leagues` — checks the five European league endpoints; requires the `FOOTBALL_DATA_TOKEN` secret.
+- Other `check_*.py` scripts are read-only source diagnostics and do not feed adaptive learning.

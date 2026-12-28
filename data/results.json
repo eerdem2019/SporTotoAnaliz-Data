@@ -1,0 +1,14 @@
+{
+  "schema_version": 1,
+  "source": "Spor Toto official web API",
+  "generated_at": null,
+  "rounds": [],
+  "integrity_alerts": [],
+  "validation": {
+    "status": "empty",
+    "verified_rounds": 0,
+    "new_verified_rounds": 0,
+    "integrity_alerts": 0,
+    "learning_rule": "Only rounds with 15/15 score-result agreements are eligible for adaptive learning."
+  }
+}

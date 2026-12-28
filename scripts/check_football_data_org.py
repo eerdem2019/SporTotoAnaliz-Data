@@ -71,7 +71,15 @@ def main():
 
         matches = payload.get("matches")
         matches = matches if isinstance(matches, list) else []
-        season = payload.get("filters", {}).get("season") or {}
+        season = next(
+            (m.get("season") for m in matches
+             if isinstance(m, dict) and isinstance(m.get("season"), dict)),
+            None,
+        )
+        if not isinstance(season, dict):
+            season = (payload.get("competition") or {}).get("currentSeason") or {}
+        if not isinstance(season, dict):
+            season = {}
         counts = {}
         valid = 0
         for match in matches:

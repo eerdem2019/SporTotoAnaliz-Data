@@ -149,6 +149,10 @@ def main():
             converted.append(row)
             status_counts[row["status"]] = status_counts.get(row["status"], 0) + 1
 
+        if not converted:
+            print(f"ERROR: {code}: no valid match records were returned for season {SEASON}.")
+            return 1
+
         comp = payload.get("competition") or {}
         season = next(
             (m.get("season") for m in raw_matches

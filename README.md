@@ -8,7 +8,8 @@ This repository hosts the JSON data endpoint used by the Spor Toto Analiz Androi
 - Only matches whose score and 1/X/2 outcome agree are marked `learning_eligible: true`.
 - Pending, incomplete, or conflicting match records are excluded from adaptive learning.
 - Previously archived verified rounds are not silently overwritten. A changed upstream response is recorded as an integrity alert.
-- The European-league coverage test uses football-data.org for PL, PD, BL1, SA, and FL1. It is a read-only test and does not publish provider data.
+- The European-league collector uses football-data.org for PL, PD, BL1, SA, and FL1. The provider attribution is included in the Android app.
+- Football-Data.co.uk was tested for file availability but is deliberately excluded from the prediction/training pipeline because its published policy disallows AI/data-training products.
 - Show the required attribution in the app when using football-data.org: **“Football data provided by the Football-Data.org API”**.
 
 ## Security

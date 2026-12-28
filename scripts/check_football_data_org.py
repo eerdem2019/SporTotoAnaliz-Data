@@ -92,6 +92,11 @@ def main():
             if home and away:
                 valid += 1
 
+        if valid == 0:
+            failures += 1
+            print(f"LEAGUE_ERROR {code} ({league_name}): endpoint returned no valid match rows for season {SEASON}.")
+            continue
+
         successful += 1
         total_matches += valid
         print(f"LEAGUE: {league_name} ({code})")

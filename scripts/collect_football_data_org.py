@@ -131,8 +131,8 @@ def main():
             return 1
 
         raw_matches = payload.get("matches")
-        if not isinstance(raw_matches, list):
-            print(f"ERROR: {code}: API response does not contain a matches array.")
+        if not isinstance(raw_matches, list) or not raw_matches:
+            print(f"ERROR: {code}: API response has no match rows for season {SEASON}.")
             return 1
 
         converted = []
@@ -150,7 +150,15 @@ def main():
             status_counts[row["status"]] = status_counts.get(row["status"], 0) + 1
 
         comp = payload.get("competition") or {}
-        season = payload.get("filters", {}).get("season") or {}
+        season = next(
+            (m.get("season") for m in raw_matches
+             if isinstance(m, dict) and isinstance(m.get("season"), dict)),
+            None,
+        )
+        if not isinstance(season, dict):
+            season = comp.get("currentSeason") or {}
+        if not isinstance(season, dict):
+            season = {}
         if comp.get("code") not in (None, code):
             print(f"ERROR: requested {code}, API returned {comp.get('code')}")
             return 1

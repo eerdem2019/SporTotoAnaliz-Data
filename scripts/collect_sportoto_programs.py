@@ -21,8 +21,9 @@ FIXTURES_PATH = DATA_DIR / "fixtures.json"
 RESULTS_PATH = DATA_DIR / "results.json"
 EXPECTED_MATCHES = 15
 SEED_HIGHWATERMARK = 1553
-LOOKBACK_IDS = 100
-LOOKAHEAD_IDS = 80
+INITIAL_LOOKBACK_IDS = 45
+RECHECK_LOOKBACK_IDS = 5
+LOOKAHEAD_IDS = 40
 REQUEST_DELAY = 0.04
 REQUEST_TIMEOUT = 12
 USER_AGENT = "SporTotoAnaliz-v5.2-data-collector/1.0"
@@ -144,6 +145,9 @@ def parse_program(round_id, payload, collected_at):
         else:
             pending_count += 1
 
+        if not home_name or not away_name:
+            return None
+
         matches.append({
             "id": f"sportoto:{round_id}:{index}",
             "round_id": round_id,
@@ -201,7 +205,11 @@ def main():
     if not isinstance(anchor, int):
         anchor = SEED_HIGHWATERMARK
 
-    start_id = max(1300, anchor - LOOKBACK_IDS)
+    existing_rounds = load_json(RESULTS_PATH, {"rounds": []}).get("rounds", [])
+    has_archive = isinstance(existing_rounds, list) and len(existing_rounds) > 0
+    lookback = RECHECK_LOOKBACK_IDS if has_archive else INITIAL_LOOKBACK_IDS
+    start_floor = 1508 if not has_archive else 1300
+    start_id = max(start_floor, anchor - lookback)
     end_id = anchor + LOOKAHEAD_IDS
     print(f"Scanning Spor Toto round IDs {start_id}-{end_id} (anchor={anchor})")
 

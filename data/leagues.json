@@ -1,0 +1,16 @@
+{
+  "schema_version": 1,
+  "source": "football-data.org API v4",
+  "attribution": "Football data provided by the Football-Data.org API",
+  "generated_at": null,
+  "season_start_year": 2026,
+  "competitions": {},
+  "validation": {
+    "status": "empty",
+    "competition_count": 0,
+    "match_count": 0,
+    "verified_results": 0,
+    "pending_results": 0,
+    "learning_rule": "Only FINISHED matches with both full-time scores are eligible."
+  }
+}

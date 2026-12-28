@@ -1,0 +1,30 @@
+name: API-Football Turkey coverage
+
+on:
+  workflow_dispatch:
+    inputs:
+      season:
+        description: "Season start year (2026 means 2026/27)"
+        required: true
+        default: "2026"
+
+permissions:
+  contents: read
+
+jobs:
+  coverage:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out data repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Inspect Turkey competition coverage
+        env:
+          API_FOOTBALL_KEY: ${{ secrets.API_FOOTBALL_KEY }}
+          FOOTBALL_SEASON: ${{ inputs.season }}
+        run: python scripts/check_turkey_coverage.py

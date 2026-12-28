@@ -7,9 +7,6 @@ on:
         description: "Season start year (2026 means 2026/27)"
         required: true
         default: "2026"
-  schedule:
-    - cron: "27 3 * * *"
-
 permissions:
   contents: write
 

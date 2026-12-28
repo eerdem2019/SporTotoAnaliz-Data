@@ -40,16 +40,14 @@ jobs:
 
           if data["schema_version"] != 1:
               raise SystemExit("ERROR: unsupported schema_version; expected 1")
-
           if not isinstance(data["matches"], list):
               raise SystemExit("ERROR: matches must be an array")
 
           validation = data["validation"]
           if not isinstance(validation, dict):
               raise SystemExit("ERROR: validation must be an object")
-
           if validation.get("status") not in {"empty", "pending", "partial", "verified"}:
-              raise SystemExit("ERROR: validation.status must be empty, pending, partial, or verified")
+              raise SystemExit("ERROR: invalid validation.status")
 
           seen_ids = set()
           for index, match in enumerate(data["matches"], start=1):
@@ -62,9 +60,50 @@ jobs:
                   raise SystemExit(f"ERROR: duplicate match id: {match['id']}")
               seen_ids.add(match["id"])
 
+              status = match.get("result_status")
+              if status is not None and status not in {"pending", "verified", "conflict"}:
+                  raise SystemExit(f"ERROR: matches[{index - 1}] has invalid result_status")
+              expected_eligible = status == "verified"
+              if match.get("learning_eligible", False) != expected_eligible:
+                  raise SystemExit(f"ERROR: matches[{index - 1}] learning_eligible does not match result_status")
+
           if validation["status"] == "empty" and data["matches"]:
               raise SystemExit("ERROR: status is empty but matches contains entries")
+          if data["matches"] and len(data["matches"]) != 15:
+              raise SystemExit("ERROR: latest Spor Toto program must contain exactly 15 matches")
 
-          print(f"OK: JSON structure is valid; {len(data['matches'])} match(es) present.")
+          print(f"OK: fixtures.json structure is valid; {len(data['matches'])} match(es) present.")
           print(f"Validation status: {validation['status']}")
+          PY
+
+      - name: Validate results.json when present
+        run: |
+          python - <<'PY'
+          import json
+          from pathlib import Path
+
+          path = Path("data/results.json")
+          if not path.exists():
+              print("INFO: results.json not created yet.")
+              raise SystemExit(0)
+
+          data = json.loads(path.read_text(encoding="utf-8"))
+          if data.get("schema_version") != 1 or not isinstance(data.get("rounds"), list):
+              raise SystemExit("ERROR: results.json schema is invalid")
+
+          seen_rounds = set()
+          for row in data["rounds"]:
+              rid = row.get("round_id")
+              if rid in seen_rounds:
+                  raise SystemExit(f"ERROR: duplicate archived round_id {rid}")
+              seen_rounds.add(rid)
+              matches = row.get("matches")
+              if row.get("complete") is not True or row.get("verified_results") != 15:
+                  raise SystemExit(f"ERROR: archived round {rid} is not fully verified")
+              if not isinstance(matches, list) or len(matches) != 15:
+                  raise SystemExit(f"ERROR: archived round {rid} does not contain 15 matches")
+              for match in matches:
+                  if match.get("result_status") != "verified" or match.get("learning_eligible") is not True:
+                      raise SystemExit(f"ERROR: archived round {rid} includes a non-verified match")
+          print(f"OK: results.json contains {len(data['rounds'])} fully verified round(s).")
           PY

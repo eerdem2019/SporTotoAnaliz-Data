@@ -12,13 +12,13 @@ This repository publishes verified, non-secret match data consumed by the Spor T
 
 ## Planned data endpoint
 
-After GitHub Pages is enabled:
+GitHub Pages endpoint (once the first Pages deployment has completed):
 
 `https://eerdem2019.github.io/SporTotoAnaliz-Data/data/fixtures.json`
 
 ## Repository contents
 
 - `data/fixtures.json` — public data document.
-- `.github/workflows/` — validation and publication workflows, to be added after provider coverage and validation rules are confirmed.
+- `.github/workflows/validate-data.yml` — validates the public JSON structure on data changes and manual runs.
 
-The initial data document is intentionally empty. Creating this repository does not imply that live match data is available yet.
+The initial data document is intentionally empty. The validation workflow checks data integrity; it does not collect live fixtures. Automated collection will be added only after the source and its permitted coverage are configured and tested.

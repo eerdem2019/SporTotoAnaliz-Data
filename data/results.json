@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "source": "Spor Toto official web API",
-  "generated_at": "2026-12-28T22:04:39Z",
+  "generated_at": "2026-12-29T09:40:05Z",
   "rounds": [
     {
       "round_id": 1508,
@@ -9924,7 +9924,7 @@
   "validation": {
     "status": "verified",
     "verified_rounds": 37,
-    "new_verified_rounds": 37,
+    "new_verified_rounds": 0,
     "integrity_alerts": 0,
     "learning_rule": "Only rounds with 15/15 score-result agreements are eligible for adaptive learning."
   }

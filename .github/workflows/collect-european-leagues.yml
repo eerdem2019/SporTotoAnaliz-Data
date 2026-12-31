@@ -7,6 +7,14 @@ on:
         description: "Season start year (2026 means 2026/27)"
         required: true
         default: "2026"
+  schedule:
+    # Daily refresh at 06:23 Türkiye time (UTC+3).
+    - cron: "23 3 * * *"
+  push:
+    branches: [ "main" ]
+    paths:
+      - "scripts/collect_football_data_org.py"
+      - ".github/workflows/collect-european-leagues.yml"
 permissions:
   contents: write
 

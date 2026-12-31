@@ -2,7 +2,7 @@
   "schema_version": 1,
   "source": "football-data.org API v4",
   "attribution": "Football data provided by the Football-Data.org API",
-  "generated_at": "2026-12-31T01:26:53Z",
+  "generated_at": "2026-12-31T11:16:41Z",
   "season_start_year": 2026,
   "competitions": {
     "PL": {

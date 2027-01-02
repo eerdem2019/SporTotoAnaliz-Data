@@ -2,7 +2,7 @@
   "schema_version": 1,
   "source": "football-data.org API v4",
   "attribution": "Football data provided by the Football-Data.org API",
-  "generated_at": "2027-01-01T11:26:30Z",
+  "generated_at": "2027-01-02T10:36:39Z",
   "season_start_year": 2026,
   "competitions": {
     "PL": {
@@ -2541,12 +2541,12 @@
           "matchday": 19,
           "home_team": "Leeds United FC",
           "away_team": "Everton FC",
-          "status": "TIMED",
-          "home_score": null,
-          "away_score": null,
-          "outcome": null,
-          "result_status": "pending",
-          "learning_eligible": false,
+          "status": "FINISHED",
+          "home_score": 3,
+          "away_score": 1,
+          "outcome": "1",
+          "result_status": "verified",
+          "learning_eligible": true,
           "source": "football-data.org API v4"
         },
         {
@@ -5339,11 +5339,11 @@
       "validation": {
         "status": "verified",
         "match_count": 380,
-        "verified_results": 180,
-        "pending_results": 200,
+        "verified_results": 181,
+        "pending_results": 199,
         "status_distribution": {
-          "FINISHED": 180,
-          "TIMED": 200
+          "FINISHED": 181,
+          "TIMED": 199
         }
       }
     },
@@ -22759,67 +22759,11 @@
           "source": "football-data.org API v4"
         },
         {
-          "id": "559541",
-          "date": "2027-02-13T00:00:00Z",
-          "matchday": 20,
-          "home_team": "Paris FC",
-          "away_team": "ES Troyes AC",
-          "status": "SCHEDULED",
-          "home_score": null,
-          "away_score": null,
-          "outcome": null,
-          "result_status": "pending",
-          "learning_eligible": false,
-          "source": "football-data.org API v4"
-        },
-        {
           "id": "559542",
           "date": "2027-02-13T00:00:00Z",
           "matchday": 20,
           "home_team": "Le Mans FC",
           "away_team": "Paris Saint-Germain FC",
-          "status": "SCHEDULED",
-          "home_score": null,
-          "away_score": null,
-          "outcome": null,
-          "result_status": "pending",
-          "learning_eligible": false,
-          "source": "football-data.org API v4"
-        },
-        {
-          "id": "559543",
-          "date": "2027-02-13T00:00:00Z",
-          "matchday": 20,
-          "home_team": "FC Lorient",
-          "away_team": "Le Havre AC",
-          "status": "SCHEDULED",
-          "home_score": null,
-          "away_score": null,
-          "outcome": null,
-          "result_status": "pending",
-          "learning_eligible": false,
-          "source": "football-data.org API v4"
-        },
-        {
-          "id": "559544",
-          "date": "2027-02-13T00:00:00Z",
-          "matchday": 20,
-          "home_team": "AJ Auxerre",
-          "away_team": "RC Strasbourg Alsace",
-          "status": "SCHEDULED",
-          "home_score": null,
-          "away_score": null,
-          "outcome": null,
-          "result_status": "pending",
-          "learning_eligible": false,
-          "source": "football-data.org API v4"
-        },
-        {
-          "id": "559545",
-          "date": "2027-02-13T00:00:00Z",
-          "matchday": 20,
-          "home_team": "Toulouse FC",
-          "away_team": "AS Monaco FC",
           "status": "SCHEDULED",
           "home_score": null,
           "away_score": null,
@@ -22863,6 +22807,62 @@
           "home_team": "Olympique Lyonnais",
           "away_team": "Racing Club de Lens",
           "status": "SCHEDULED",
+          "home_score": null,
+          "away_score": null,
+          "outcome": null,
+          "result_status": "pending",
+          "learning_eligible": false,
+          "source": "football-data.org API v4"
+        },
+        {
+          "id": "559541",
+          "date": "2027-02-13T19:45:00Z",
+          "matchday": 20,
+          "home_team": "Paris FC",
+          "away_team": "ES Troyes AC",
+          "status": "TIMED",
+          "home_score": null,
+          "away_score": null,
+          "outcome": null,
+          "result_status": "pending",
+          "learning_eligible": false,
+          "source": "football-data.org API v4"
+        },
+        {
+          "id": "559543",
+          "date": "2027-02-13T19:45:00Z",
+          "matchday": 20,
+          "home_team": "FC Lorient",
+          "away_team": "Le Havre AC",
+          "status": "TIMED",
+          "home_score": null,
+          "away_score": null,
+          "outcome": null,
+          "result_status": "pending",
+          "learning_eligible": false,
+          "source": "football-data.org API v4"
+        },
+        {
+          "id": "559544",
+          "date": "2027-02-13T19:45:00Z",
+          "matchday": 20,
+          "home_team": "AJ Auxerre",
+          "away_team": "RC Strasbourg Alsace",
+          "status": "TIMED",
+          "home_score": null,
+          "away_score": null,
+          "outcome": null,
+          "result_status": "pending",
+          "learning_eligible": false,
+          "source": "football-data.org API v4"
+        },
+        {
+          "id": "559545",
+          "date": "2027-02-14T14:00:00Z",
+          "matchday": 20,
+          "home_team": "Toulouse FC",
+          "away_team": "AS Monaco FC",
+          "status": "TIMED",
           "home_score": null,
           "away_score": null,
           "outcome": null,
@@ -24642,8 +24642,8 @@
         "pending_results": 180,
         "status_distribution": {
           "FINISHED": 126,
-          "TIMED": 40,
-          "SCHEDULED": 140
+          "TIMED": 44,
+          "SCHEDULED": 136
         }
       }
     }
@@ -24652,8 +24652,8 @@
     "status": "verified",
     "competition_count": 5,
     "match_count": 1752,
-    "verified_results": 764,
-    "pending_results": 988,
+    "verified_results": 765,
+    "pending_results": 987,
     "learning_rule": "Only FINISHED matches with both full-time scores are eligible."
   }
 }
